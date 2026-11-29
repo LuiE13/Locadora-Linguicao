@@ -1,3 +1,4 @@
+import Controle.ClienteControle;
 import Controle.Datas;
 import Controle.LocacaoControle;
 import Controle.VeiculoControle;
@@ -33,6 +34,8 @@ public class TesteAluguel {
     private static final String CARRO = "TAL-0001";   // diária 100
     private static final String NOVA  = "TAL-0002";   // criada pelo cadastro
     private static final String CNH   = "TAL-CNH-1";
+    private static final String CNH_NOVA = "98765432100";   // cliente criado pelo cadastro
+    private static final ClienteControle clienteControle = new ClienteControle();
 
     private static void verificar(String descricao, boolean passou) {
         relatorio.append(passou ? "OK       " : "FALHOU   ").append(descricao).append("\n");
@@ -56,7 +59,7 @@ public class TesteAluguel {
         try (Connection c = Conexao.conecta(); Statement st = c.createStatement()) {
             st.executeUpdate("DELETE FROM Locacoes WHERE cnh = '" + CNH + "'");
             st.executeUpdate("DELETE FROM Veiculos WHERE placa IN ('" + CARRO + "','" + NOVA + "')");
-            st.executeUpdate("DELETE FROM Clientes WHERE cnh = '" + CNH + "'");
+            st.executeUpdate("DELETE FROM Clientes WHERE cnh IN ('" + CNH + "','" + CNH_NOVA + "')");
         }
     }
 
@@ -171,6 +174,44 @@ public class TesteAluguel {
             veiculoControle.cadastrar(criado);
             verificar("cadastrar salvou no banco", veiculoDAO.lerVeiculo(NOVA) != null);
             verificarRecusa("placa repetida é recusada", "já existe", () -> veiculoControle.cadastrar(criado));
+
+            // ---------- Datas (regras sem veículo) ----------
+            verificarRecusa("validarDatas recusa início no passado", "passado", () -> LocacaoControle.validarDatas(periodo(-1, 2)));
+            verificarRecusa("validarDatas recusa fim antes do início", "antes", () -> LocacaoControle.validarDatas(periodo(4, 2)));
+            try {
+                LocacaoControle.validarDatas(periodo(0, 0));
+                verificar("validarDatas aceita hoje até hoje", true);
+            } catch (Exception e) {
+                verificar("validarDatas aceita hoje até hoje", false);
+            }
+
+            // ---------- Cliente ----------
+            String[] clienteOk = {"  Maria da Silva ", "987 654.321-00", "01/02/1990"};
+            Cliente novo = clienteControle.criar(clienteOk);
+            verificar("criar(cliente): nome sem espaços sobrando", "Maria da Silva".equals(novo.getNome()));
+            verificar("criar(cliente): CNH só com números", CNH_NOVA.equals(novo.getCnh()));
+            verificar("criar(cliente): nascimento lido (dd/mm/aaaa)", novo.getDataNasc().equals(LocalDate.of(1990, 2, 1)));
+            verificarRecusa("nome vazio é recusado", "nome", () -> clienteControle.criar(new String[]{" ", CNH_NOVA, "01/02/1990"}));
+            verificarRecusa("CNH com 10 números é recusada", "cnh", () -> clienteControle.criar(new String[]{"Ana", "1234567890", "01/02/1990"}));
+            verificarRecusa("CNH com letras é recusada", "cnh", () -> clienteControle.criar(new String[]{"Ana", "ABCDEFGHIJK", "01/02/1990"}));
+            verificarRecusa("nascimento em ISO (1990-02-01) é recusado", "inválida", () -> clienteControle.criar(new String[]{"Ana", CNH_NOVA, "1990-02-01"}));
+            verificarRecusa("menor de 18 anos é recusado", "18 anos",
+                    () -> clienteControle.criar(new String[]{"Ana", CNH_NOVA, Datas.formatar(LocalDate.now().minusYears(17))}));
+            verificar("faz 18 anos hoje: aceito",
+                    clienteControle.criar(new String[]{"Ana", CNH_NOVA, Datas.formatar(LocalDate.now().minusYears(18))}) != null);
+
+            verificar("antes de cadastrar, a CNH não existe", !clienteControle.jaCadastrado(CNH_NOVA));
+            Cliente salvo = clienteControle.cadastrarOuReconhecer(novo);
+            verificar("cadastrarOuReconhecer salvou no banco", clienteDAO.lerCliente(CNH_NOVA) != null);
+            verificar("o que foi salvo: nome, CNH e nascimento corretos",
+                    salvo.getNome().equals("Maria da Silva") && clienteDAO.lerCliente(CNH_NOVA).getDataNasc().equals(LocalDate.of(1990, 2, 1)));
+            verificar("depois de cadastrar, jaCadastrado = true", clienteControle.jaCadastrado(CNH_NOVA));
+            Cliente de_volta = clienteControle.cadastrarOuReconhecer(clienteControle.criar(clienteOk));
+            verificar("mesma CNH e mesmo nascimento: reconhece (não duplica)",
+                    de_volta.getCnh().equals(CNH_NOVA)
+                            && clienteDAO.listarClientes().stream().filter(c -> c.getCnh().equals(CNH_NOVA)).count() == 1);
+            verificarRecusa("mesma CNH com outro nascimento é recusada", "outra data",
+                    () -> clienteControle.cadastrarOuReconhecer(clienteControle.criar(new String[]{"Maria", CNH_NOVA, "02/02/1990"})));
 
             limpar();
             verificar("limpeza removeu tudo", veiculoDAO.lerVeiculo(CARRO) == null && veiculoDAO.lerVeiculo(NOVA) == null);

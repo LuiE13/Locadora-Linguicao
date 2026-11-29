@@ -34,10 +34,10 @@ public class LocacaoControle {
     }
 
     /**
-     * Confere as regras do período para este veículo.
+     * Regras do período que não dependem de veículo (nem de banco).
      * @throws IllegalArgumentException com a mensagem para mostrar à pessoa
      */
-    public void validarPeriodo(Veiculo veiculo, Periodo periodo) throws SQLException {
+    public static void validarDatas(Periodo periodo) {
         if (periodo == null || periodo.inicio() == null || periodo.fim() == null) {
             throw new IllegalArgumentException("Informe a data de início e a data final.");
         }
@@ -47,6 +47,14 @@ public class LocacaoControle {
         if (periodo.fim().isBefore(periodo.inicio())) {
             throw new IllegalArgumentException("A data final não pode ser antes da data de início.");
         }
+    }
+
+    /**
+     * As regras das datas + este veículo estar livre no período.
+     * @throws IllegalArgumentException com a mensagem para mostrar à pessoa
+     */
+    public void validarPeriodo(Veiculo veiculo, Periodo periodo) throws SQLException {
+        validarDatas(periodo);
         if (!dao.veiculoDisponivel(veiculo.getPlaca(), periodo.inicio(), periodo.fim())) {
             throw new IllegalArgumentException("Este veículo já está alugado em parte desse período.");
         }

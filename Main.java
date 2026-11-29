@@ -3,7 +3,7 @@ import Controle.TelasFlow;
 import DAO.Conexao;
 import Vizualizacao.Aviso;
 
-import Vizualizacao.UIManagerClass;
+import Controle.UIManagerClass;
 
 import java.sql.SQLException;
 

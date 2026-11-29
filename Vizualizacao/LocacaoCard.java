@@ -5,6 +5,7 @@ import Modelo.Veiculo;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -50,7 +51,7 @@ public class LocacaoCard extends CartaoPainel<Locacao> {
 
         String cliente = (locacao.getCliente() == null)
                 ? "não informado"
-                : locacao.getCliente().getNome() + " (CNH " + locacao.getCliente().getCnh() + ")";
+                : locacao.getCliente().getNome() + ((locacao.getCliente().getDataNasc() == null) ? "" : Period.between(locacao.getCliente().getDataNasc(), LocalDate.now()).getYears() + " anos");
 
         String pagamento = locacao.getMetodoPag() == null ? "não definido" : locacao.getMetodoPag();
 

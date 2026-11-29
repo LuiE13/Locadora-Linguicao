@@ -1,10 +1,7 @@
 package Vizualizacao;
 
 import Controle.VeiculoControle;
-import Modelo.Cliente;
-import Modelo.FiltroVeiculo;
-import Modelo.Periodo;
-import Modelo.Veiculo;
+import Modelo.*;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -21,6 +18,7 @@ public class NavegaVeiculos extends NavegaLista<Veiculo> {
 
     public NavegaVeiculos(List<Veiculo> veiculos) {
         super("Veículos", veiculos, new VeiculoCard());
+        permitirFiltro();
     }
 
     // ---------- funcionário ----------
@@ -64,8 +62,72 @@ public class NavegaVeiculos extends NavegaLista<Veiculo> {
             return tela;
         });
     }
+    private FiltroVeiculo filtroAtual = new FiltroVeiculo();
+    private String[] ultimosValoresFiltro = null; // keeps previous inputs filled when editing filters
+
+
+
+    private void permitirFiltro() {
+        adicionarBotaoTopo("Filtrar", "Filtrar ou limpar filtros", () -> {
+            String[] campos = {
+                    "Tipo (CARRO / MOTO):",
+                    "Montadora:",
+                    "Modelo:",
+                    "Categoria:",
+                    "Localização:",
+                    "Preço Mínimo:",
+                    "Preço Máximo:"
+            };
+            boolean[] senhas = new boolean[campos.length];
+
+            String[] res = Formulario.mostrar("Filtrar Veículos (deixe vazio para ignorar)", campos, senhas, ultimosValoresFiltro);
+            if (res == null) {
+                return; // user clicked "←"
+            }
+
+            try {
+                FiltroVeiculo novoFiltro = new FiltroVeiculo();
+                novoFiltro.setMotoCarro(res[0]);
+                novoFiltro.setMontadora(res[1]);
+                novoFiltro.setModelo(res[2]);
+                novoFiltro.setCategoria(res[3]);
+                novoFiltro.setLocalizacao(res[4]);
+                if (!res[5].isBlank()) novoFiltro.setValorMin(Double.parseDouble(res[5].replace(",", ".")));
+                if (!res[6].isBlank()) novoFiltro.setValorMax(Double.parseDouble(res[6].replace(",", ".")));
+
+                this.filtroAtual = novoFiltro;
+                this.ultimosValoresFiltro = res;
+
+                List<Veiculo> filtrados = controle.listar(filtroAtual);
+
+                // If client already chose dates, keep only vehicles available in that period
+                if (periodo != null) {
+                    List<Veiculo> livres = controle.disponiveis(periodo);
+                    filtrados.removeIf(v -> livres.stream().noneMatch(l -> l.getPlaca().equals(v.getPlaca())));
+                }
+
+                recarregar(filtrados, null);
+            } catch (NumberFormatException e) {
+                Aviso.erro("Preço mínimo/máximo inválido. Digite apenas números.");
+            } catch (SQLException e) {
+                Aviso.erro(e.getMessage());
+            }
+        });
+    }
 
     private void permitirAluguel(Cliente cliente) {
+        adicionarBotaoTopo("Minhas Locações", "Ver minhas locações", () -> {
+            try {
+                FiltroLocacao filtro = new FiltroLocacao();
+                filtro.setCnh(cliente.getCnh());
+                List<Locacao> minhas = new Controle.LocacaoControle().listar(filtro);
+
+                // Opens a NavegaLista using your existing LocacaoCard!
+                NavegaLista.lancar(() -> new NavegaLista<>("Minhas Locações", minhas, new LocacaoCard()) {});
+            } catch (SQLException e) {
+                Aviso.erro(e.getMessage());
+            }
+        });
         definirAcaoDoCartao("Alugar", veiculo -> {
             if (AlugaVeiculo.mostrar(veiculo, cliente, periodo) != null) {
                 try {

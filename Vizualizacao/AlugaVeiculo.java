@@ -31,7 +31,7 @@ public class AlugaVeiculo {
             // 1) datas
             Periodo periodo = periodoEscolhido;
             if (periodo == null) {
-                periodo = pedirPeriodo(controle, veiculo, nomeVeiculo);
+                periodo = PedePeriodo.mostrar("Alugar " + nomeVeiculo, p -> controle.validarPeriodo(veiculo, p));
             } else {
                 controle.validarPeriodo(veiculo, periodo);   // mesmas regras, mesmo para datas já escolhidas
             }
@@ -70,28 +70,6 @@ public class AlugaVeiculo {
             Aviso.erro(e.getMessage());
         }
         return null;
-    }
-
-    // Pergunta as datas até ficarem válidas (ou o cliente cancelar). Mantém o que foi digitado após um erro.
-    private static Periodo pedirPeriodo(LocacaoControle controle, Veiculo veiculo, String nomeVeiculo)
-            throws SQLException {
-        String[] rotulos = {"Data de início (dd/mm/aaaa):", "Data final (dd/mm/aaaa):"};
-        boolean[] ehSenha = {false, false};
-        String[] valores = null;
-
-        while (true) {
-            valores = Formulario.mostrar("Alugar " + nomeVeiculo, rotulos, ehSenha, valores);
-            if (valores == null) {
-                return null;
-            }
-            try {
-                Periodo periodo = new Periodo(Datas.ler(valores[0]), Datas.ler(valores[1]));
-                controle.validarPeriodo(veiculo, periodo);
-                return periodo;
-            } catch (IllegalArgumentException e) {
-                Aviso.erro(e.getMessage());
-            }
-        }
     }
 
     private static String escolherPagamento() {

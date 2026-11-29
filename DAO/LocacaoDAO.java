@@ -179,6 +179,15 @@ public class LocacaoDAO {
         }
     }
 
+//    private String montarCondicoes(FiltroLocacao filtro, ArrayList<Object> valores) {
+//        StringBuilder where = new StringBuilder(" WHERE 1=1");
+//
+//        adicionarCondicao(where, valores, "metodoPag = ? COLLATE NOCASE", filtro.getMetodoPag());
+//        adicionarCondicao(where, valores, "cnh = ?", filtro.getCnh()); // <-- add this line
+//
+//        return where.toString();
+//    }
+
     public double somaPrecos() throws SQLException {
         return somaPrecos(new FiltroLocacao());   // filtro vazio = todas as locações
     }
@@ -190,6 +199,7 @@ public class LocacaoDAO {
         // Os nomes das colunas são escritos aqui, no código. Só os VALORES vêm do usuário.
         adicionarCondicao(where, valores, "metodoPag = ? COLLATE NOCASE", filtro.getMetodoPag());
         // Para criar outro filtro: um campo em FiltroLocacao + UMA linha aqui
+        adicionarCondicao(where, valores, "cnh = ?", filtro.getCnh());
 
         return where.toString();
     }
