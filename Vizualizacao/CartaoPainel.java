@@ -1,6 +1,7 @@
 package Vizualizacao;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -24,6 +25,8 @@ public abstract class CartaoPainel<T> extends JPanel {
     private final JTextArea txtTexto = new JTextArea();
     private final JLabel lblRodape = new JLabel();
     private final JLabel lblDetalhes = new JLabel();
+    private final JButton btAcao = new JButton();          // botão opcional, à direita do rodapé
+    private final JPanel areaAcao = new JPanel(new BorderLayout());
     protected CartaoPainel(JComponent foto) {
         setLayout(new BorderLayout(16, 0));
         setBackground(Color.WHITE);
@@ -50,6 +53,12 @@ public abstract class CartaoPainel<T> extends JPanel {
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         rodape.setOpaque(false);
         rodape.add(lblRodape);
+
+        areaAcao.setOpaque(false);
+        areaAcao.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 0));
+        areaAcao.add(btAcao, BorderLayout.CENTER);
+        areaAcao.setVisible(false);   // só aparece se alguém chamar setAcao(...)
+        rodape.add(areaAcao);
 
         JPanel texto = new JPanel(new BorderLayout(0, 6));
         texto.setOpaque(false);
@@ -80,6 +89,20 @@ public abstract class CartaoPainel<T> extends JPanel {
         txtTexto.setText(texto);
         txtTexto.setToolTipText(dica);
         lblRodape.setText(rodape);
+    }
+
+    /** Mostra um botão (ex.: "Alugar") à direita do rodapé. */
+    public void setAcao(String texto, Runnable acao) {
+        btAcao.setText(texto);
+        for (var ouvinte : btAcao.getActionListeners()) {
+            btAcao.removeActionListener(ouvinte);
+        }
+        btAcao.addActionListener(e -> acao.run());
+        areaAcao.setVisible(true);
+    }
+
+    public void setAcaoHabilitada(boolean habilitada) {
+        btAcao.setEnabled(habilitada);
     }
 
     public String getTitulo() {

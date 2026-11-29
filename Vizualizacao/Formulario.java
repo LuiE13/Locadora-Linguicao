@@ -8,6 +8,12 @@ public class Formulario {
     // Retorna os valores digitados (na mesma ordem dos rótulos),
     // ou null se o usuário clicou em "←" ou fechou a janela.
     public static String[] mostrar(String titulo, String[] rotulos, boolean[] ehSenha) {
+        return mostrar(titulo, rotulos, ehSenha, null);
+    }
+
+    // Igual ao de cima, mas os campos já vêm preenchidos com "iniciais" (pode ser null).
+    // Serve para mostrar o formulário de novo, sem perder o que foi digitado, depois de um erro.
+    public static String[] mostrar(String titulo, String[] rotulos, boolean[] ehSenha, String[] iniciais) {
 
         // Painel com 2 colunas: rótulo | campo
         JPanel painel = new JPanel(new GridLayout(rotulos.length, 2, 10, 10));
@@ -18,6 +24,9 @@ public class Formulario {
 
             // JPasswordField esconde o que é digitado
             campos[i] = ehSenha[i] ? new JPasswordField(15) : new JTextField(15);
+            if (iniciais != null && iniciais[i] != null) {
+                campos[i].setText(iniciais[i]);
+            }
             painel.add(campos[i]);
         }
 

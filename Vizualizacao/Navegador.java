@@ -2,6 +2,7 @@ package Vizualizacao;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Guarda uma lista e a posição atual dentro dela (o "cursor" que o NavegaFilmes
@@ -10,7 +11,7 @@ import java.util.List;
  */
 public class Navegador<T> {
 
-    private final List<T> itens;
+    private List<T> itens;
     private int posicao = 0;   // começa em 0 (o primeiro item)
 
     public Navegador(List<T> itens) {
@@ -64,5 +65,22 @@ public class Navegador<T> {
         if (itens.isEmpty()) {
             posicao = 0;
         }
+    }
+
+    /** Troca a lista (ex.: depois de cadastrar algo). A posição fica dentro dos limites. */
+    public void substituir(List<T> novos) {
+        this.itens = new ArrayList<>(novos);
+        posicao = Math.max(0, Math.min(posicao, itens.size() - 1));
+    }
+
+    /** Vai para o primeiro item que satisfaz a condição. Devolve false (e não anda) se não achar. */
+    public boolean irPara(Predicate<T> condicao) {
+        for (int i = 0; i < itens.size(); i++) {
+            if (condicao.test(itens.get(i))) {
+                posicao = i;
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -8,8 +8,11 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * A janela de navegação (feita a partir do NavegaFilmes) que serve para QUALQUER tipo de item:
@@ -21,6 +24,7 @@ public class NavegaLista<T> extends JDialog {
     private final CartaoPainel<T> card;
     private final Navegador<T> navegador;
 
+    private JPanel topo;
     private JLabel lblPosicao;
     private JButton btVoltar, btPrimeiro, btAnterior, btProximo, btUltimo, btMenos10, btMais10;
 
@@ -33,18 +37,31 @@ public class NavegaLista<T> extends JDialog {
         atualizarTela();
     }
 
-    /** Usado pelos main das telas: ajusta o visual, cria a janela (pode lançar SQLException) e abre. */
+    /**
+     * Cria a janela e abre. Só volta quando a janela for fechada
+     * (por isso quem chamou, como o loop do menu, fica esperando).
+     */
     protected static void lancar(Callable<? extends JDialog> criarJanela) {
-        SwingUtilities.invokeLater(() -> {
+        Runnable abrir = () -> {
             try {
                 JDialog janela = criarJanela.call();
                 janela.setModal(true);
                 janela.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-                janela.setVisible(true);
+                janela.setVisible(true);   // modal: esta linha só termina quando a janela fecha
             } catch (Exception e) {
                 Aviso.erro(e.getMessage());
             }
-        });
+        };
+
+        if (SwingUtilities.isEventDispatchThread()) {
+            abrir.run();
+        } else {
+            try {
+                SwingUtilities.invokeAndWait(abrir);   // espera o runnable terminar = janela fechada
+            } catch (InterruptedException | InvocationTargetException e) {
+                Aviso.erro(e.getMessage());
+            }
+        }
     }
 
     public void inicializarComponentes() {
@@ -67,7 +84,7 @@ public class NavegaLista<T> extends JDialog {
 
         lblPosicao = new JLabel();
 
-        JPanel topo = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        topo = new JPanel(new FlowLayout(FlowLayout.LEFT));
         topo.add(btVoltar);
 
         JPanel navegacao = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -92,6 +109,35 @@ public class NavegaLista<T> extends JDialog {
         setLocationRelativeTo(null);
     }
 
+    /** Põe um botão extra no topo, ao lado do "← Voltar" (ex.: "+"). */
+    protected void adicionarBotaoTopo(String texto, String dica, Runnable acao) {
+        JButton botao = new JButton(texto);
+        botao.setToolTipText(dica);
+        botao.addActionListener(e -> acao.run());
+        topo.add(botao);
+        topo.revalidate();
+    }
+
+    /** Põe um botão no cartão (ex.: "Alugar"); a ação recebe o item que está na tela. */
+    protected void definirAcaoDoCartao(String texto, Consumer<T> acao) {
+        card.setAcao(texto, () -> {
+            T atual = navegador.atual();
+            if (atual != null) {
+                acao.accept(atual);
+            }
+        });
+        atualizarTela();
+    }
+
+    /** Troca a lista inteira e, se "focar" achar um item, vai até ele. */
+    protected void recarregar(List<T> novos, Predicate<T> focar) {
+        navegador.substituir(novos);
+        if (focar != null) {
+            navegador.irPara(focar);
+        }
+        atualizarTela();
+    }
+
     public void definirEventos() {
         btPrimeiro.addActionListener(e -> { navegador.primeiro(); atualizarTela(); });
         btAnterior.addActionListener(e -> { navegador.anterior(); atualizarTela(); });
@@ -104,6 +150,7 @@ public class NavegaLista<T> extends JDialog {
 
     public void atualizarTela() {
         card.mostrar(navegador.atual());
+        card.setAcaoHabilitada(!navegador.vazio());
 
         lblPosicao.setText(navegador.vazio()
                 ? "0 de 0"
