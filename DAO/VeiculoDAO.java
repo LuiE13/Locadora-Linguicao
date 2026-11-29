@@ -8,6 +8,7 @@ import Modelo.Veiculo;
 
 import java.sql.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class VeiculoDAO {
@@ -97,6 +98,30 @@ public class VeiculoDAO {
 
             ps.setString(1, placa);
             return ps.executeUpdate()>0;
+        }
+    }
+
+    public ArrayList<Veiculo> disponiveis(LocalDate dataInicio, LocalDate dataFinal)throws SQLException{ String sql = """
+            SELECT * FROM Veiculos
+            WHERE placa NOT IN (
+                SELECT placa FROM Locacoes
+                WHERE dataInicio <= ? AND dataFinal >= ?
+            )
+            ORDER BY montadora, modelo
+            """;
+        ArrayList<Veiculo> veiculos = new ArrayList<>();
+        try (Connection conn = Conexao.conecta();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, dataFinal.toString());    // starts on or before the NEW end...
+            ps.setString(2, dataInicio.toString());   // ...and ends on or after the NEW start
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    veiculos.add(montarVeiculo(resultSet));
+                }
+            }
+            return veiculos;
         }
     }
 

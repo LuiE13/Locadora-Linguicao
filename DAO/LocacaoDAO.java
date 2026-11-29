@@ -1,6 +1,7 @@
 package DAO;
 
 import Modelo.Locacao;
+import Modelo.Veiculo;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -26,7 +27,7 @@ public class LocacaoDAO {
             ps.executeUpdate();
             ResultSet rs = ps.getGeneratedKeys();
             if(rs.next()){
-                locacao.setId(rs.getInt("id"));
+                locacao.setId(rs.getInt(1));
             }
         }
     }
@@ -44,6 +45,46 @@ public class LocacaoDAO {
         return locacao;
     }
 
+    public ArrayList<Locacao> locacoesDoVeiculo(String placa) throws SQLException{
+        String sql = "SELECT * FROM Locacoes WHERE placa = ?";
+        ArrayList<Locacao> locacoes = new ArrayList<>();
+        try (Connection conn = Conexao.conecta();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1,placa);
+            ResultSet resultSet = ps.executeQuery();
+            while(resultSet.next()){
+                locacoes.add(montarLocacao(resultSet));
+            }
+            return locacoes;
+        }
+
+
+    }
+    public ArrayList<Locacao> conflitos(String placa, LocalDate dataInicio, LocalDate dataFinal) throws SQLException{
+        String sql = """
+            SELECT * FROM Locacoes
+            WHERE placa = ? AND dataInicio <= ? AND dataFinal >= ?
+            ORDER BY dataInicio
+            """;
+
+        ArrayList<Locacao> locacoes = new ArrayList<>();
+        try (Connection conn = Conexao.conecta();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1,placa);
+            ps.setString(2, dataFinal.toString());    // starts on or before the NEW end...
+            ps.setString(3, dataInicio.toString());   // ...and ends on or after the NEW start
+
+            try (ResultSet resultSet = ps.executeQuery()) {
+                while (resultSet.next()) {
+                    locacoes.add(montarLocacao(resultSet));
+                }
+            }
+            return locacoes;
+        }
+    }
+
     public Locacao lerLocacao(int id) throws SQLException{
         String sql = "SELECT * FROM Locacoes WHERE id = ?";
         try (Connection conn = Conexao.conecta();
@@ -58,7 +99,6 @@ public class LocacaoDAO {
         }
         return null;
     }
-
 
     public ArrayList<Locacao> listarLocacoes() throws SQLException{
         String sql = "SELECT * FROM Locacoes";
@@ -96,5 +136,8 @@ public class LocacaoDAO {
             ps.setInt(1, id);
             return ps.executeUpdate()>0;
         }
+    }
+    public boolean veiculoDisponivel(String placa, LocalDate dataInicio, LocalDate dataFinal) throws SQLException {
+        return conflitos(placa, dataInicio, dataFinal).isEmpty();
     }
 }

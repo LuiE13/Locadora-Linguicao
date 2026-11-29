@@ -49,7 +49,7 @@ public class Conexao {
                         cnh TEXT NOT NULL,
                         placa TEXT NOT NULL,
                         preco REAL,
-                        metodoPag TEXT NOT NULL CHECK (metodoPag IN ('CREDITO', 'DEBITO', 'PIX'))
+                        metodoPag TEXT NOT NULL CHECK (metodoPag IN ('CREDITO', 'DEBITO', 'PIX')),
                         FOREIGN KEY (placa) REFERENCES Veiculos(placa),
                         FOREIGN KEY (cnh) REFERENCES Clientes(cnh)
                         );
