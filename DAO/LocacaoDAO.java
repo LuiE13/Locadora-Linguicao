@@ -46,7 +46,7 @@ public class LocacaoDAO {
     }
 
     public ArrayList<Locacao> locacoesDoVeiculo(String placa) throws SQLException{
-        String sql = "SELECT * FROM Locacoes WHERE placa = ?";
+        String sql = "SELECT * FROM Locacoes WHERE placa = ? ORDER BY dataInicio";
         ArrayList<Locacao> locacoes = new ArrayList<>();
         try (Connection conn = Conexao.conecta();
              PreparedStatement ps = conn.prepareStatement(sql)) {
