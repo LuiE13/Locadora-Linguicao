@@ -1,5 +1,6 @@
 package DAO;
 
+import Modelo.FiltroLocacao;
 import Modelo.Locacao;
 import Modelo.Veiculo;
 
@@ -139,5 +140,78 @@ public class LocacaoDAO {
     }
     public boolean veiculoDisponivel(String placa, LocalDate dataInicio, LocalDate dataFinal) throws SQLException {
         return conflitos(placa, dataInicio, dataFinal).isEmpty();
+    }
+    // ---------- Filtro de locações ----------
+
+    public ArrayList<Locacao> buscar(FiltroLocacao filtro) throws SQLException {
+        ArrayList<Object> valores = new ArrayList<>();
+        String sql = "SELECT * FROM Locacoes" + montarCondicoes(filtro, valores) + " ORDER BY dataInicio";
+
+        ArrayList<Locacao> encontradas = new ArrayList<>();
+        try (Connection conn = Conexao.conecta();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            preencherParametros(ps, valores);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    encontradas.add(montarLocacao(rs));
+                }
+            }
+        }
+        return encontradas;
+    }
+
+    public double somaPrecos(FiltroLocacao filtro) throws SQLException {
+        ArrayList<Object> valores = new ArrayList<>();
+        // ROUND evita resultados como 0.30000000000000004; COALESCE troca o NULL (zero linhas) por 0
+        String sql = "SELECT COALESCE(ROUND(SUM(preco), 2), 0) FROM Locacoes" + montarCondicoes(filtro, valores);
+
+        try (Connection conn = Conexao.conecta();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            preencherParametros(ps, valores);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();   // um SUM sempre devolve exatamente uma linha
+                return rs.getDouble(1);
+            }
+        }
+    }
+
+    public double somaPrecos() throws SQLException {
+        return somaPrecos(new FiltroLocacao());   // filtro vazio = todas as locações
+    }
+
+    // O ÚNICO lugar onde o filtro vira SQL: buscar e somaPrecos usam este mesmo método
+    private String montarCondicoes(FiltroLocacao filtro, ArrayList<Object> valores) {
+        StringBuilder where = new StringBuilder(" WHERE 1=1");
+
+        // Os nomes das colunas são escritos aqui, no código. Só os VALORES vêm do usuário.
+        adicionarCondicao(where, valores, "metodoPag = ? COLLATE NOCASE", filtro.getMetodoPag());
+        // Para criar outro filtro: um campo em FiltroLocacao + UMA linha aqui
+
+        return where.toString();
+    }
+
+    private void adicionarCondicao(StringBuilder sql, ArrayList<Object> valores,
+                                   String condicao, Object valor) {
+        if (valor == null) {
+            return;
+        }
+        if (valor instanceof String texto) {
+            if (texto.isBlank()) {
+                return;
+            }
+            valor = texto.trim();
+        }
+        sql.append(" AND ").append(condicao);
+        valores.add(valor);
+    }
+
+    private void preencherParametros(PreparedStatement ps, ArrayList<Object> valores) throws SQLException {
+        for (int i = 0; i < valores.size(); i++) {
+            ps.setObject(i + 1, valores.get(i));
+        }
     }
 }
