@@ -1,12 +1,12 @@
 package Controle;
 
-import Modelo.Preco;
+import Modelo.Locacao;
 
-public class PrecoControle {
-    Preco preco;
+public class PrecoCalculo {
+    Locacao lococacao;
 
     boolean calcularPreco(){
-        String metodo = preco.getMetodoPag();
+        String metodo = lococacao.getMetodoPag();
 
         switch (metodo){
             case "Credito":

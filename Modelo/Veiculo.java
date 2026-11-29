@@ -1,6 +1,6 @@
 package Modelo;
 
-public class Veiculo {
+public abstract class Veiculo {
     double valor;
     String placa;
     String ano;
@@ -8,12 +8,12 @@ public class Veiculo {
     String localizacao;
     String modelo;
     String cor;
-    String motorização;
+    String motorizacao;
     String descricao;
     String categoria;
 
     public Veiculo(
-            double valor, String placa, String montadora, String ano, String localizacao, String modelo, String cor, String motorização, String descricao, String categoria
+            double valor, String placa, String montadora, String ano, String localizacao, String modelo, String cor, String motorizacao, String descricao, String categoria
     ) {
         this.valor = valor;
         this.placa = placa;
@@ -22,8 +22,48 @@ public class Veiculo {
         this.localizacao = localizacao;
         this.modelo = modelo;
         this.cor = cor;
-        this.motorização = motorização;
+        this.motorizacao = motorizacao;
         this.descricao = descricao;
         this.categoria = categoria;
+    }
+
+    public double getValor() {
+        return valor;
+    }
+
+    public String getPlaca() {
+        return placa;
+    }
+
+    public String getAno() {
+        return ano;
+    }
+
+    public String getMontadora() {
+        return montadora;
+    }
+
+    public String getLocalizacao() {
+        return localizacao;
+    }
+
+    public String getModelo() {
+        return modelo;
+    }
+
+    public String getCor() {
+        return cor;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public String getMotorizacao() {
+        return motorizacao;
+    }
+
+    public String getCategoria() {
+        return categoria;
     }
 }

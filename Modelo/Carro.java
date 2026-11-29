@@ -8,4 +8,7 @@ public class Carro extends Veiculo{
         this.passageiros = passageiros;
     }
 
+    public int getPassageiros() {
+        return passageiros;
+    }
 }

@@ -1,21 +1,79 @@
 package Modelo;
 
-import java.util.Date;
+
+import java.time.LocalDate;
 
 public class Locacao {
-    Date dataInicio;
-    Date dataFinal;
-    Carro carro;
-    Moto moto;
+    int id;
+    LocalDate dataInicio;
+    LocalDate dataFinal;
+    Veiculo veiculo;
     Cliente cliente;
-    boolean tipo;
+    boolean ativa;
+    double preco;
+    String metodoPag;
 
-    public Locacao(Date dataInicio, Date dataFinal, Carro carro, Moto moto, Cliente cliente, boolean tipo) {
+    public String getMetodoPag() {
+        return metodoPag;
+    }
+
+    public void setMetodoPag(String metodoPag) {
+        this.metodoPag = metodoPag;
+    }
+
+    public double getPreco() {
+        return preco;
+    }
+
+    public void setPreco(double preco) {
+        this.preco = preco;
+    }
+
+    public Locacao(LocalDate dataInicio, LocalDate dataFinal, Veiculo veiculo, Cliente cliente, boolean ativa) {
         this.dataInicio = dataInicio;
         this.dataFinal = dataFinal;
-        this.carro = carro;
-        this.moto = moto;
+        this.veiculo = veiculo;
         this.cliente = cliente;
-        this.tipo = tipo;
+        this.ativa = ativa;
+    }
+    public Locacao(int id, LocalDate dataInicio, LocalDate dataFinal, Veiculo veiculo, Cliente cliente, boolean ativa) {
+        this.id = id;
+        this.dataInicio = dataInicio;
+        this.dataFinal = dataFinal;
+        this.veiculo = veiculo;
+        this.cliente = cliente;
+        this.ativa = ativa;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setAtiva(boolean ativa) {
+        this.ativa = ativa;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public LocalDate getDataInicio() {
+        return dataInicio;
+    }
+
+    public LocalDate getDataFinal() {
+        return dataFinal;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public Veiculo getVeiculo() {
+        return veiculo;
+    }
+
+    public boolean isAtiva() {
+        return ativa;
     }
 }
