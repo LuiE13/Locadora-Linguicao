@@ -1,9 +1,8 @@
-import Controle.ClienteControle;
+
 import Controle.TelasFlow;
 import DAO.Conexao;
 import Vizualizacao.Aviso;
-import Vizualizacao.Formulario;
-import Vizualizacao.TelaInicial;
+
 import Vizualizacao.UIManagerClass;
 
 import java.sql.SQLException;
@@ -16,6 +15,7 @@ public class Main {
         } catch (SQLException e) {
             Aviso.erro(e.getMessage());
         }
+        PopularBanco.popula();
         new UIManagerClass();
         TelasFlow.iniciar();
     }

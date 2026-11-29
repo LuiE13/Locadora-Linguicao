@@ -8,11 +8,13 @@ public class TelasFlow {
     public static void iniciar() {
         while (true){
             int escolha = TelaInicial.mostrar();
-            if (escolha == 0)   CadastroCliente.mostrar();
-            if (escolha == 1) SenhaFuncionario.mostrar();
-            else break;// when it returns, the loop shows the start screen again
-
-
+            if (escolha == 0) {
+                CadastroCliente.mostrar();
+            } else if (escolha == 1) {
+                SenhaFuncionario.mostrar();
+            } else {
+                break;
+            }// when it returns, the loop shows the start screen again
         }
 
     }

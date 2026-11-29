@@ -3,21 +3,24 @@ package Controle;
 import Modelo.Locacao;
 
 public class PrecoCalculo {
-    Locacao lococacao;
 
-    boolean calcularPreco(){
-        String metodo = lococacao.getMetodoPag();
 
+    public static double calcularPreco(double valor,long dias, String metodo){
+        double preco = 0;
+        metodo.toUpperCase();
         switch (metodo){
-            case "Credito":
+            case "CREDITO":
+                preco= valor*dias;
                 break;
-            case "Debito":
+            case "DEBITO":
+                preco= valor*dias*.95;
                 break;
-            case "Pix":
+            case "PIX":
+                preco = valor*dias*.90;
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + metodo);
         }
-        return true;
+        return preco;
     }
 }

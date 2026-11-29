@@ -1,11 +1,16 @@
 package Controle;
 
+import DAO.ClienteDAO;
 import Modelo.Cliente;
 
-public class ClienteControle {
-    Cliente cliente;
+import java.sql.SQLException;
+import java.util.ArrayList;
 
-    boolean cadastrarCliente(){
-        return true;
+public class ClienteControle {
+
+    private final ClienteDAO dao = new ClienteDAO();
+
+    public ArrayList<Cliente> listar() throws SQLException {
+        return dao.listarClientes();
     }
 }
